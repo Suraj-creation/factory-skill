@@ -4,6 +4,25 @@ Proposed workflow specification
 
 This specification describes how to apply Factory in the project you select. **Plan is the owner's point of contact and the orchestrator of the run. Implement and Review each orchestrate their own assignments.** One workflow accepts every request and activates only the work needed to reach the requested outcome.
 
+### Operating rules
+
+The [Factory skill](../skills/factory/SKILL.md) carries the working procedure for these rules.
+
+- **Effort follows the request.** Plan and Review can be skipped when the work does not need them. Subagents and skills are used only when required, at the stage that needs them.
+- **Tests from the intent are the main proof.** Plan turns the intent into deep test cases. When they pass, the change can ship and merge into main without a second read of the code.
+- **Two worktrees at most, for now,** on different branches, merged continuously.
+- **Plan starts the sessions it needs** and gives each a complete, completion-oriented prompt.
+- **The owner hears from Plan in plain language** about the intent, each finished slice, and the result.
+
+### Safeguards
+
+The skill applies these by default.
+
+- **Independent Review follows risk.** It is required for changes to permission rules and secrets, money movement, rewriting or deleting stored data, effects that cannot be undone, breaks in a public contract, behavior tests cannot exercise, and anything the owner or project asks to have reviewed.
+- **Combined review.** A run with several slices reviews each risky slice, and reviews the combined result once if any slice was risky or the run ported a whole application.
+- **Merging needs a recorded grant,** given in the request or once per project. Deployment and changes to live data are granted separately.
+- **A destructive change that the owner names** can be written and merged without a second question. Running it on live data still needs its own grant.
+
 ## 1. Responsibilities and authority
 
 | Role | Owns | May delegate |
@@ -45,11 +64,11 @@ Apply the rules in order. A requested stop point constrains all subsequent actio
 | **Status or resume** | Plan reads the recorded status or resumes from the last confirmed checkpoint. Reconcile unresolved session or Git actions before redispatch. |
 | **Answer, investigation, or spec only** | Plan uses the relevant activities above and ends at the answer or requested artifact. Record the next suggested decision if one remains. |
 | **Review an existing change** | Plan pins the review target and its criteria, then dispatches Review with fresh context as authorized. A findings-only request ends with evidence and findings. A correction is a separate authorized delivery decision. |
-| **Source or legacy application migration** | Plan maps source capabilities to the host and records parity criteria and accepted differences. Implement proves the riskiest seam when needed, then integrates slices in dependency order. Review checks parity and host regression on the candidate. Use 100x for a focused proof or critical contract check when applicable. [Factory migration procedure](../skills/factory/references/production-migration.md) |
-| **Substantial delivery** | Use Plan, Implement, and Review for material ambiguity, an open product or architectural decision, consequential risk, coordinated boundary changes, or an explicitly requested full route. Plan versions the spec, Implement returns the candidate, and independent Review checks it. |
-| **Bounded delivery** | Take the short path when the outcome is already explicit, the existing design covers it, the change is reversible, and a focused check can establish success. Plan records a short brief and can fulfill Implement in the same chat when the runtime and scope permit. Dispatch focused Implement work when a fresh context or delegated checkout is needed. A separate Review runs if the owner or project policy requires it. |
+| **Source or legacy application migration** | Plan maps source capabilities to the host and records parity criteria and accepted differences. Implement proves the riskiest seam when needed, then integrates slices in dependency order. Each slice passes acceptance tests that cover the behavior to keep and the source weaknesses to beat. Review covers the slices on the risk list and the combined result. Use 100x for a focused proof or critical contract check when applicable. [Factory migration procedure](../skills/factory/references/production-migration.md) |
+| **Substantial delivery** | Use Plan, Implement, and Review for material ambiguity, an open product or architectural decision, consequential risk, coordinated boundary changes, or an explicitly requested full route. Plan versions the spec and writes the acceptance tests, Implement returns the candidate, and independent Review checks it where the review rule above requires it. |
+| **Bounded delivery** | Take the short path when the outcome is already explicit, the existing design covers it, the change is reversible, and a focused check can establish success. Plan can fulfill Implement in the same chat, with a short brief only when details need settling. Dispatch focused Implement work when a fresh context or delegated checkout is needed. A separate Review runs when the risk list, the owner, or project policy requires it. |
 
-For a bounded change, the original brief and a short record of scope, target, and verification can supply the acceptance contract. Route a one-line change to who can access content by the consequence of the access change. If the short path lacks evidence or evidence reveals a wider change, preserve the work and return to Plan before expanding scope. For substantial work, the spec names the baseline, decisions, interfaces, allowed changes, acceptance scenarios, required checks, and delivery destination. Bind any needed approval to that spec revision. Existing authority can cover the spec when its scope and consequential decisions match.
+For a bounded change, the original request and the focused check can supply the acceptance contract. Route a one-line change to who can access content by the consequence of the access change. If the short path lacks evidence or evidence reveals a wider change, preserve the work and return to Plan before expanding scope. For substantial work, the spec names the baseline, decisions, interfaces, allowed changes, acceptance scenarios, required checks, and delivery destination. Bind any needed approval to that spec revision. Existing authority can cover the spec when its scope and consequential decisions match.
 
 ## 3. The shared workflow graph
 
@@ -81,7 +100,7 @@ The graph is the shared execution contract. Each accepted transition names the e
 | Boundary | Evidence and guard |
 | --- | --- |
 | Plan to Implement | Confirm the accepted scope or spec revision, target checkout, write grant, available writer slot, and required baseline or verification method. For frontend design changes, require the owner's approval of the exact prototype images. State the route and why before the first product edit. |
-| Implement to Review | Pin the base and candidate, record changed paths and developer checks, and give Review a stable read-only view of the candidate. For substantial delivery use a candidate commit and independent Review. |
+| Implement to Review | Pin the base and candidate, record changed paths and developer checks, and give Review a stable read-only view of the candidate. For substantial delivery use a candidate commit. Skip this step when acceptance tests are sufficient under the review rule above. |
 | Review to rework or delivery | Bind verdict and findings to the assessed base, candidate, and spec revision. Keep rework inside the accepted scope and budget. A material requirement change returns to Plan. A revised candidate needs fresh evidence and review where required. |
 | Gate to delivery | Check the exact destination, current authority and pause state, required verification, and any review required by the route. Reconcile changed refs, stale evidence, or unsettled writes before proceeding. Recheck current grants before each external write. |
 | Delivery to done | Verify the requested effect at its destination. A local diff, commit, draft, published PR, confirmed merge, and verified deployment each satisfy a different endpoint. |
@@ -117,17 +136,7 @@ Resolve the requested profile to an actual model ID and supported effort at laun
 
 Plan, Implement, and Review start with descriptions of the capabilities relevant to their role. Each role identifies the gap it needs to close, chooses a primary skill for that job, and loads the applicable instructions and references. Resolve the skill by installed source and revision. Check its invocation rules, required tools, and side effects. Record why it was used or why a required capability could not be used. Use project-specific evidence to evaluate and adopt skills. [Agent Skills specification](https://agentskills.io/specification)
 
-| Role and trigger | Skill or method | What it should produce |
-| --- | --- | --- |
-| Plan has a material but narrow question | Inspect the repo, then ask directly | One decision with a recommendation and its consequence |
-| Plan needs to stress-test several interdependent owner decisions | Recommend `grill-me` during intake. Invoke it on the owner's explicit request when the installed skill requires it. Use `grill-with-docs` when the owner also wants lasting decision records or glossary entries. | Settled decisions with remaining uncertainty made explicit |
-| Plan needs alternatives or deeper technical evidence | `brainstorming` for real design alternatives. Use repo inspection or primary-source research for facts. Select the `research` recipe when its separate memo and delegation fit the requested scope. | An evidence-backed recommendation or a precise unresolved decision |
-| Plan faces an open product experience or interface | `shape` for experience decisions. Use `design-research` when relevant reference patterns could change the design. Use `codebase-design` or `domain-modeling` when changing architecture seams or domain contracts. | The smallest design decision that Implement and Review can both use |
-| Plan has substantial work that needs sequencing | `writing-plans` when dependencies or handoffs need a written implementation plan | Ordered, verifiable work with ownership and integration points |
-| Implement encounters an unexplained failure | `systematic-debugging` before choosing a fix. Use `test-driven-development` for new behavior or a regression that needs a reproducible check when applicable. | A credible cause, a scoped change, and a check that discriminates the failure from success |
-| Implement needs isolation or receives a finding | `using-git-worktrees` when checkout isolation is needed. Use `receiving-code-review` when assessing or applying a finding. | A verified workspace, or a checked correction tied to the original finding |
-| Review must assess a candidate | Choose a read-only review recipe such as Codex `review-agent`. Use `verification-before-completion` when establishing evidence. Add a focused frontend audit or journey check when the change creates that risk. | A reproducible finding, an evidence-backed verdict, or the exact missing check |
-| Plan is ready for authorized integration | `finishing-a-development-branch` when its integration steps fit the granted destination | A verified integration result or the concrete decision needed before it can proceed |
+The [skill routing guide](../skills/factory/references/skill-routing.md) maps each gap to one primary skill, the role that loads it, and when to leave it out. It ships with the Factory skill so that installed copies route the same way. Skills that bring their own orchestration, verification, or merge procedure stay out of Factory runs because the run already provides those steps.
 
 The installed Claude `grill-me` and `grill-with-docs` wrappers are explicit-invocation skills. Plan can still ask direct questions without them. Skills such as `to-spec` and `to-tickets` can publish to a tracker. For a local spec, write the requested artifact directly. Use a publishing recipe only with explicit invocation where required and authority for the destination.
 
@@ -153,13 +162,13 @@ If the owner requests three standalone chats, use a fresh named Plan chat as the
 
 A message carries the source and destination, run, active spec or candidate, purpose, and one checkable request or result. Queue routine feedback for a safe point or store it in the durable inbox for the next handoff. Steer an active turn only through a supported targeted operation. Record the send, acknowledgment, accepted phase output, and verification as distinct events. Reconcile a lost reply with the host and saved operation before retry.
 
-Plan, Implement, and Review can each delegate independent assignments. Helpers send early updates for findings that change a decision, expose a dependency, or block work. The parent steers the affected slice and keeps independent work moving. Use short checkpoints on hosts that only return final results. [Factory delegation procedure](../skills/factory/references/delivery.md#delegate-and-steer-work)
+Plan, Implement, and Review can each delegate independent assignments. Helpers send early updates for findings that change a decision, expose a dependency, or block work. The parent steers the affected slice and keeps independent work moving. Use short checkpoints on hosts that only return final results. [Factory delegation procedure](../skills/factory/references/delivery.md#steer-workers)
 
 For the initial real runner, use local Codex. The supervised Desktop route requires an explicit owner request for a new standalone chat and authorization to send to the destination chat. A programmable local adapter can use Codex App Server's thread and turn operations after qualification. Claude's session and messaging interfaces are candidates for a later bounded role. Qualify launch, rename, read, send, resume, and stop independently under the intended host and account. [Codex App Server](https://learn.chatgpt.com/docs/app-server) · [Claude Code sessions](https://code.claude.com/docs/en/agent-sdk/sessions) · [Claude Code cross-session messaging](https://code.claude.com/docs/en/cross-session-messaging)
 
 ### Git, worktrees, and integration
 
-- Start with one active feature and one tracked-source writer. Use the primary checkout when available and within scope. Allocate one extra local worktree when independence, disk budget, and the project grant permit it. Use sequential workers and an isolated fixture for the initial trial. Once parallel work is qualified, start with at most two concurrent helpers per feature and one expensive local build at a time. Helpers report to the assigning role and request further delegation through that role.
+- Start with one tracked-source writer in the primary checkout. Add a second writer with its own branch and worktree when two slices are independent, and stop at two. Read-only helpers do not count as writers. Run one expensive local build at a time. Use sequential workers and an isolated fixture for the initial trial. Helpers report to the assigning role and request further delegation through that role.
 - Verify the Git root, exact starting commit, branch, status including untracked work, and workspace owner before granting a write. Protect existing edits. Use one writable branch for a coherent deliverable across handoffs. Additional concurrent writers require separate checkouts, explicit ownership of independently editable paths or interfaces, and an integration order. Isolate mutable test data and outputs. [Git worktree documentation](https://git-scm.com/docs/git-worktree)
 - Review tests a stable snapshot of the candidate and can use its own scratch outputs. The worktree separates working copies. The sandbox or runtime controls filesystem, network, tools, and credentials.
 - Before integration, obtain the live target and candidate refs, current review and required checks, and permission for that operation. Use a guarded ref update or repository-enforced equivalent. Recheck when the base, candidate, or relevant target changes. After an authorized merge or squash, verify the resulting revision and required checks. For an authorized deployment, verify the deployed revision and the agreed operational signal. [GitHub merge API and expected head](https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request)

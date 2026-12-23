@@ -1,18 +1,28 @@
 # Frontend prototypes in Plan
 
-Produce images of the planned after-state before implementing a feature that changes what users see or how they interact. For an extension to a mature product, the input is the existing rendered surface.
+Show the owner a picture of the planned result before building a feature that changes what users see or how they interact. For an extension to a mature product, start from the existing rendered screen.
+
+## When a picture is needed
+
+| Change | Do this |
+| --- | --- |
+| A new screen or panel, a redesign, or a new interaction | Make the pictures and wait for approval |
+| Reuse of an existing component, style, or layout in a similar place, copy, spacing, or restoring the specified look | Build directly, then show an after screenshot |
+| A design whose exact pictures the owner has already approved | Build it and compare the result with those pictures |
+
+For a run with several screens, prepare the pictures together and ask for approval once. Continue with slices that do not depend on them while waiting.
 
 ## Capture the current product
 
-1. Finish enough of the plan to identify the behavior, entry points, affected screens, and acceptance criteria. Use the project's design system and a relevant design skill to work out hierarchy, placement, and interaction states.
+1. Finish enough of the plan to identify the behavior, entry points, affected screens, and acceptance criteria. For a new screen, panel, or flow, load the matching Plan-stage skill from [skill routing](skill-routing.md) and use it with the project's design system to work out hierarchy, placement, and interaction states.
 2. Start the repository's normal development or preview entry point with the backend or other services needed for the affected experience. Use authorized test data or fixtures. Capture real screenshots of the relevant route, viewport, and state. Include surrounding UI that should be preserved. Record the baseline revision or build and label each capture by screen and state.
-3. If local startup fails, diagnose it and try an authorized preview of the matching UI or an owner-provided screenshot showing the actual current product. Record which build or source the screenshot came from. If the required baseline or an image tool that accepts it is unavailable, report the specific blocker and keep the affected feature in Plan.
+3. If local startup fails, diagnose it and try an authorized preview of the matching UI or an owner-provided screenshot showing the actual current product. Record which build or source the screenshot came from. If no baseline can be obtained, report the specific blocker and keep the affected feature in Plan.
 
 For a greenfield screen, start from the nearest relevant surface in the same application or an owner-provided design reference when available. Where the product has no current UI, ground the initial image in the accepted plan and the project's visual direction and label it as a new surface.
 
 ## Generate the after-state
 
-Pass the captured screenshot as an actual image input to ImageGen in edit or reference mode. Use another authorized image editor with equivalent reference-image support if the runner provides it. Identify each input by screen and state. Derive the changes in the prompt from the planned implementation, including the controls, content, and state the product will be able to show. Specify which surrounding layout, spacing, typography, color, and components to preserve. Use representative test content and omit sensitive data.
+Pass the captured screenshot as an actual image input to ImageGen in edit or reference mode, or to another authorized image editor that accepts a reference image. Identify each input by screen and state. Derive the changes in the prompt from the planned implementation, including the controls, content, and state the product will be able to show. Specify which surrounding layout, spacing, typography, color, and components to preserve. Use representative test content and omit sensitive data.
 
 Use this structure for the image prompt.
 
@@ -20,7 +30,11 @@ Use this structure for the image prompt.
 
 Create the minimum set that supports a design decision. Generate separate before-to-after edits for distinct routes, states, and viewport layouts when their differences matter. For a multi-step interaction, prototype meaningful moments such as the resting state, opened panel, retry progress, and failure state. Several new states can use the same real baseline capture. Describe transitions, keyboard behavior, responsiveness, and other behavior that static images cannot show in the written acceptance criteria.
 
-Use the images as the Plan prototype format. Keep HTML, CSS, JSX, and other frontend code in Implement.
+Use images as the format the owner approves. Keep production HTML, CSS, JSX, and other frontend code in Implement.
+
+### Without an image tool
+
+A missing image tool changes how the picture is made. It does not block the work. Copy the captured screen's markup and styles into a throwaway page in the run's artifact folder, outside the product's source. Add the planned change there with the product's own styles, open it in a browser, and screenshot each state. Tell the owner the picture is a mock. Implement builds from the approved picture and criteria, not from the throwaway page. If no browser is available either, send a labeled sketch or a short description of the layout and say that it is less exact.
 
 ## Present, approve, and verify
 

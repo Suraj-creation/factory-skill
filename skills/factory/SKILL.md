@@ -1,40 +1,67 @@
 ---
 name: factory
-description: Use when the user invokes Factory or the Dark_Factory workflow to plan, implement, review, or resume engineering work. Covers porting features, subsystems, or whole applications from source-accessible or legacy repositories into an existing codebase using a migration spec, selective 100x evidence practices, and independent review. Frontend design changes use screenshot-based ImageGen prototypes and owner approval.
+description: Migrate a repo or feature into your product, or run an engineering request end to end through one owner-facing agent. Use when the user gives a source repository, legacy codebase, or reference app whose capabilities should land in the current product, or when the user invokes Factory to plan, build, review, ship, or resume work.
 ---
 
 # Factory
 
-Run the engineering task through one owner-facing Plan role. Choose the shortest route that satisfies the request and its verification needs. The current project supplies its instructions, development commands, and delivery permissions.
+The owner talks to one agent, called Plan. Plan understands the intent, picks the lightest route that can prove the result, runs the work, and reports in plain language. Implement and Review are roles Plan brings in when the work needs them.
 
-## Plan
+## 1. Understand the request
 
-1. Resolve the target project, applicable instructions, current revision and workspace, requested outcome, and stop point. Preserve the original intent. Record the accepted scope, success criteria, and actions the user authorized. Resume an existing run from its last confirmed checkpoint.
-2. Inspect the code, existing behavior, and relevant tests first. Add primary-source research, design work, or a structured interview when the decision needs it. Bring material decisions to the owner through Plan. Use project-relevant skills for the work they actually support.
-3. Apply the routing rules in order and state how the work will be checked.
+- Keep the owner's words. Resolve the target project, its instructions, the current revision, the outcome wanted, and where to stop.
+- For a resume or status request, read the saved run record first, keep the route it names, and continue from its last confirmed step.
+- Find facts in the code before asking. Put the decisions that remain in one message, each with a recommendation.
+- The owner's words authorize the change they name, including a destructive one. Confirm first only when it would go further than they said, such as exposing or deleting more than they mentioned.
+- Check what the owner has allowed. Merge to main when the request says to ship or merge, or the project records a standing grant. Without either, finish and verify the work, ask once whether to merge now and in future, and record the answer. Deploys, changes to live data, and other external effects need their own grant.
 
-| Request | Route |
-| --- | --- |
-| Status, investigation, or plan/spec only | Plan delivers the requested answer or artifact and stops at that endpoint. For migration discovery or blueprint work, use the discovery and spec steps in the migration procedure below. |
-| Review an existing change | Review inspects the pinned target and returns findings. A correction needs delivery authority. |
-| Port a feature or integrate a subsystem, legacy codebase, or whole source application into an existing product | Use [the production migration procedure](references/production-migration.md) to map the source to the host, agree on scope, and verify behavior on the exact host candidate. |
-| New design, consequential change, coordinated work, or a requested full route | Version the spec, give Implement a scoped assignment, and use independent Review on the exact candidate. Read [the delivery procedure](references/delivery.md) for delegation, evidence, and recovery. |
-| Clear, reversible change covered by an existing contract | Use a short brief and focused verification. Implement in the current chat when appropriate. Use independent Review when the owner or project requires it. |
+## 2. Pick the route
 
-For substantive ports and migrations, follow [the 100x selection guide](references/100x.md) when an integration risk needs a working proof, correctness needs an invariant check, or the user asks for 100x. The Factory plan, checkpoints, and approval rules govern the work.
+| Request | Plan writes | Who builds | Done when |
+| --- | --- | --- | --- |
+| Question, status, research, or spec only | The answer or spec | Nobody | The answer or spec is delivered |
+| Review of an existing change | Nothing | Nobody. Use a fresh reviewer. | Findings are delivered |
+| **Direct.** Reversible, and an existing pattern, contract, or bug report says what right looks like. An unknown cause is fine: find it first. | No plan document. Tell the owner in one line. | Plan, in this chat | A focused check passes |
+| **Scoped.** One feature or behavior with details to settle, or a small change from the risk list below | A short brief | Plan, or one subagent | Acceptance tests pass, plus Review if section 3 calls for it |
+| **Full.** Several slices, open architecture, a stored-data migration, or a whole application to port | A versioned spec with ordered slices | A new Implement session for each slice or group of slices | Every slice is merged and the combined result is checked |
 
-Plan, Implement, and Review should spawn scoped subagents when independent work can improve evidence or shorten the critical path and the runtime permits it. Workers report material findings during the assignment so their parent can steer the work. Use [the delegation procedure](references/delivery.md#delegate-and-steer-work) for phase-specific assignments, progress messages, and hosts that only return results at completion.
+Then open only the references this request needs:
 
-### Frontend design approval
+- The request supplies a source repository or legacy implementation: [production migration](references/production-migration.md).
+- The work adds or redesigns something users see: [frontend prototype](references/frontend-prototype.md). Plan gets approval of pictures before frontend code starts. Changes that reuse an existing pattern skip this.
+- A subagent or new session will do part of the work, or a run is being resumed: [assignment prompt](references/handoff-prompt.md) and [delivery](references/delivery.md).
+- You lack a method or tool for a specific problem: [skill routing](references/skill-routing.md). Direct changes rarely need one. New screens and unexplained failures usually do.
 
-When the planned feature adds or changes frontend design or interaction, complete [the frontend prototype procedure](references/frontend-prototype.md) in Plan. Run the existing app with the services the affected experience needs, capture its real screens, and use those screenshots as image-edit references for the planned after-state. Cover each materially different screen or state needed for the decision. Deliver the prototype as images and begin frontend coding in Implement after approval.
+## 3. Prove the result
 
-Show the images to the owner and wait for approval of the exact set before implementing that feature. A request to implement gives direction for the work. Visual approval refers to the actual images presented. Bind the approved images and acceptance criteria to the Implement and Review handoffs. Backend-only changes and repairs that restore an already specified UI follow their normal route.
+Plan turns the intent into acceptance tests before product code changes. Use the real situations the owner cares about, including failure, permission, and edge cases. Run them on the current code and confirm they fail for the expected reason. Hand them to the implementer as fixed. When Plan also writes the code, the tests still come first and are not loosened later. For text, styling, and other changes with no behavior to test, check the visible result.
 
-## Implement and Review
+**Tests are enough** when they pass with the project's own checks, the change is easy to undo, and nothing on the risk list applies. Merge without a separate code review. A strong model with passing acceptance tests does not need a second read of its code.
 
-Implement works within the accepted scope, target workspace, and current grant. Reproduce a defect before repairing it when practical. Make the scoped change, run the applicable checks, and record the candidate, changed paths, evidence, and remaining gaps.
+**Independent Review is required** when the change touches any of these, however small the diff:
 
-Whenever independent Review is required, start it in a fresh context with the accepted intent, criteria, exact candidate, and approved visual references when applicable. Independently check the affected behavior and report findings tied to evidence. For changed frontend work, compare screenshots of the implemented states with the approved prototypes and test the written interaction requirements. Return material design or scope changes to Plan.
+- the rules for who can see or do what, including roles, login, tenant separation, and secrets. A feature that uses the existing permission checks unchanged, with tests that prove it, does not count.
+- money movement, or rewriting or deleting stored data
+- an effect that cannot be undone, or a break in a public contract
+- behavior the tests cannot really exercise
+- anything the owner or project asks to have reviewed
 
-Report the verified outcome at the requested endpoint. Use the project's existing workflow for any commit, PR, integration, or deployment within the user's grant. Read [the delivery procedure](references/delivery.md) when the task requires a separate role, a handoff, recovery, or a GitHub or release action.
+Give Review a fresh context, the intent, the acceptance tests, and the exact candidate. For a run with several slices, review each slice on the risk list. Review the combined result once if any slice was on the list or the run ported a whole application. Before old stored data is dropped, prove on a copy that it can be restored.
+
+## 4. Run the work
+
+- Work in this chat by default. Use a subagent for an independent question or a bounded build. Use a new session for a Full slice, because it needs its own context and the owner may want to open it.
+- Parallelize only independent work. Allow at most two writers at a time, each on its own branch and worktree. Merge each slice as soon as it passes, rerun the checks on main, and update the other branch before it continues.
+- Send every worker a complete [assignment prompt](references/handoff-prompt.md). A worker with a thin prompt returns thin work.
+- Load a skill or tool when a named gap appears, and load one per gap.
+- After each step, save the state another session would need to continue.
+
+## 5. Keep the owner informed
+
+Write short bullets in everyday words. Leave out file paths, revision hashes, tool names, and process terms unless the owner asks. Show a picture when the change is visual.
+
+- **Before building:** what they asked for, what it will look like when finished, how we will know it works, and any decision they need to make.
+- **After each slice:** what works now, how it was proven, and what comes next. Then continue without waiting.
+- **At the end:** what they asked for beside what they got, anything left out and why, and how to try it.
+
+A direct change needs one line before and one short message after. Report failed or skipped checks as plainly as passed ones.
