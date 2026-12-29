@@ -27,7 +27,7 @@ The owner talks to one agent, called Plan. Plan understands the intent, picks th
 
 Then open only the references this request needs:
 
-- The request supplies a source repository or legacy implementation: [production migration](references/production-migration.md).
+- The request supplies a source repository or legacy implementation: [production migration](references/production-migration.md). For anything beyond one small feature, also [source study](references/source-study.md).
 - The work adds or redesigns something users see: [frontend prototype](references/frontend-prototype.md). Plan gets approval of pictures before frontend code starts. Changes that reuse an existing pattern skip this.
 - A subagent or new session will do part of the work, or a run is being resumed: [assignment prompt](references/handoff-prompt.md) and [delivery](references/delivery.md).
 - You lack a method or tool for a specific problem: [skill routing](references/skill-routing.md). Direct changes rarely need one. New screens and unexplained failures usually do.
@@ -35,6 +35,8 @@ Then open only the references this request needs:
 ## 3. Prove the result
 
 Plan turns the intent into acceptance tests before product code changes. Use the real situations the owner cares about, including failure, permission, and edge cases. Run them on the current code and confirm they fail for the expected reason. Hand them to the implementer as fixed. When Plan also writes the code, the tests still come first and are not loosened later. For text, styling, and other changes with no behavior to test, check the visible result.
+
+**A Full plan gets one cold check before building.** A fresh read-only helper receives only the plan and the repositories and tries to break it, as [source study](references/source-study.md) step 8 describes. Confirm its findings in the code.
 
 **Tests are enough** when they pass with the project's own checks, the change is easy to undo, and nothing on the risk list applies. Merge without a separate code review. A strong model with passing acceptance tests does not need a second read of its code.
 
@@ -53,6 +55,7 @@ Give Review a fresh context, the intent, the acceptance tests, and the exact can
 - Work in this chat by default. Use a subagent for an independent question or a bounded build. Use a new session for a Full slice, because it needs its own context and the owner may want to open it.
 - Parallelize only independent work. Allow at most two writers at a time, each on its own branch and worktree. Merge each slice as soon as it passes, rerun the checks on main, and update the other branch before it continues.
 - Send every worker a complete [assignment prompt](references/handoff-prompt.md). A worker with a thin prompt returns thin work.
+- Choose the model for each helper and session from the table in [delivery](references/delivery.md).
 - Load a skill or tool when a named gap appears, and load one per gap.
 - After each step, save the state another session would need to continue.
 

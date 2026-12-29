@@ -11,12 +11,13 @@ Load a skill when the work reaches a gap you can name and the skill closes it. E
 
 | Gap | Load | Role | Leave it out when |
 | --- | --- | --- | --- |
+| A source repository is too large to follow with search | `graphify` | Plan or a helper | Its core paths can be read directly |
 | Something fails and the cause is unknown | `systematic-debugging` | Implement | Reading the code already shows the cause |
 | New behavior needs a test and the approach to testing is unclear | `test-driven-development` | Implement | Plan already supplied the acceptance tests |
 | Several designs are viable and the choice has lasting cost | `brainstorming` | Plan | The owner or the codebase has already chosen |
 | A module boundary or interface has to be designed | `codebase-design` | Plan | The change stays behind an existing interface |
 | Terms or rules of the business conflict | `domain-modeling` | Plan | The glossary or code is consistent |
-| An external API or technical claim could change the plan | `research` | Plan | One official page answers it. Read that page directly. |
+| An external API or claim could change the plan, or the source's method is weak and a better one may exist | `research` | Plan | One official page answers it. Read that page directly. |
 | Many dependent steps cross several sessions | `writing-plans` | Plan | The spec's slice list already gives the order |
 | The owner asks to be interviewed in depth | `grilling` | Plan | One or two direct questions are enough |
 | A diff needs independent review | `code-review` | Review | No Review is required |
@@ -56,7 +57,9 @@ Skills that set overall taste compete with each other. Use only one of `impeccab
 | Design reference connector | Plan lacks a suitable pattern in the product | A design system answers the question |
 | Library documentation connector | The installed version's behavior is uncertain | The repository already shows the usage |
 | Database connector | The task concerns the schema or real data shape. Use a branch or test copy. | Code and migrations answer the question |
-| Code graph | Text search cannot follow how a large repository connects | The files are few enough to read |
+| Code map, one per run | A large repository has to be searched. `graphify update <folder>` builds one locally without a model. Run it on a disposable copy, because it writes there. Then use `graphify explain` and `graphify path`, and confirm in the code. | The files are few enough to read |
+| Language server or Serena | Every caller and dependency of one entry point is needed | Imports and text search show them |
+| `ast-grep` | Every place with the same code shape is needed, such as all route registrations | Text search finds them |
 | Issue tracker or chat connector | The request points to a ticket or thread | The request is self-contained |
 
 Tools act within the owner's grant. Finding a connector does not authorize writes through it.

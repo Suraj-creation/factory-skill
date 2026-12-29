@@ -22,7 +22,18 @@ One role can bring in helpers for independent questions. The role that starts a 
 
 Plan starts each new session itself with a complete [assignment prompt](handoff-prompt.md), using the host's session or thread control. A request for Factory to deliver Full work covers starting its Implement and Review sessions. If the host needs the owner to start or approve a session, give them the ready prompt and ask once. If the host has no session control, use a subagent with the same prompt. Record each session's real identifier, branch, and worktree.
 
-Use a stronger model or more reasoning for architecture, unclear failures, and Review of consequential work. Use a lighter model for narrow work that is easy to check.
+## Choose the model
+
+Set the model when starting each helper or session, and follow any choice the owner made. The examples are current in December 2026. Use the nearest equivalent on another host.
+
+| Work | Model | Example |
+| --- | --- | --- |
+| Lists, searches, summaries, checks a script can confirm | Light | Haiku 5.5 |
+| Tracing a source area, the cold check of a plan, building a slice behind fixed tests, ordinary Review | Medium | Sonnet 5.6 |
+| Plan, shared design, unclear failures, slices on the risk list | Strong | Opus 5.6 |
+| A hard design that a strong model could not settle | Strongest available | Fable 5.2 |
+
+A smaller model with a fresh view and pointed questions often finds what the author missed, so use one for ordinary Review. For a change on the risk list, Plan or another strong model also confirms the verdict. After two failed attempts, move one step up. When the same mistake returns, correct the assignment or the shared rule as well as the code.
 
 ## Two writers, continuous merging
 
@@ -54,4 +65,4 @@ After two failed repair attempts on the same problem, stop repeating. Investigat
 
 Keep one run record in the place the project already uses for such records, outside temporary worktrees. It holds the owner's words, route, spec revision, grants, decisions, approved pictures, slice list with status, sessions with their branches, evidence, and next action.
 
-Before starting a session, merging, or any external write, record what is about to happen. Record the result afterward. On resume, compare the record with Git and the actual sessions before repeating anything uncertain. On pause, start nothing new, confirm that writers have stopped, and report where the work stands.
+Before starting a session, merging, or any external write, record what is about to happen. Record the result afterward. On resume, compare the record with Git and the actual sessions before repeating anything uncertain, run a quick check that main still works, and take the next unfinished slice. On pause, start nothing new, confirm that writers have stopped, and report where the work stands.

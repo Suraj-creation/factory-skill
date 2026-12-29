@@ -13,6 +13,8 @@ The [Factory skill](../skills/factory/SKILL.md) carries the working procedure fo
 - **Two worktrees at most, for now,** on different branches, merged continuously.
 - **Plan starts the sessions it needs** and gives each a complete, completion-oriented prompt.
 - **The owner hears from Plan in plain language** about the intent, each finished slice, and the result.
+- **A migration brings in the whole capability and advances it.** Factory studies the source, finds every tool, skill, and subsystem its core capabilities need, and lands a stronger version in your product.
+- **A fresh reader tests every Full plan** before building starts. Factory uses a smaller model for this and for ordinary reviews by default. Risky changes also get a strong model.
 
 ### Safeguards
 

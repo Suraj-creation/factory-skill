@@ -6,7 +6,8 @@ For a new screen or a redesign, Plan shows you pictures of the proposed design b
 
 ## What Factory coordinates
 
-- **Migrations.** Give it a source repository you are authorized to use. Factory decides what to adopt, merge, or skip for your product, and sets a checkable target that beats the source.
+- **Migrations.** Give it one or more source repositories. Factory [studies how each one really works](skills/factory/references/source-study.md), finds every subsystem its core capabilities need, decides what to adopt, merge, or skip for your product, and sets a checkable target that beats the source.
+- **Tested plans.** Before a large build starts, a fresh reader tries to break the plan, and Factory corrects what it finds.
 - **Parallel work.** At most two writers work at once, on separate branches, and each finished slice is merged and checked before the next.
 - **Review by risk.** Low-risk changes merge when their acceptance tests pass. Changes to permissions, secrets, money movement, stored data, or public contracts get an independent review.
 - **Skills on demand.** The [routing guide](skills/factory/references/skill-routing.md) names one skill for each gap, so a run loads only what a step needs.
@@ -28,14 +29,14 @@ The [skills CLI](https://github.com/vercel-labs/skills) puts the folder in `~/.a
 Paste this into a Codex chat.
 
 ```text
-$skill-installer Install https://github.com/Suraj-creation/factory-skill/tree/v1.2.0/skills/factory
+$skill-installer Install https://github.com/Suraj-creation/factory-skill/tree/v1.3.0/skills/factory
 ```
 
 If Factory is missing from the skill picker after installation, restart Codex. [Codex skill installation and discovery](https://learn.chatgpt.com/docs/build-skills)
 
 ### Manual download
 
-1. Download and extract the [v1.2.0 ZIP](https://github.com/Suraj-creation/factory-skill/archive/refs/tags/v1.2.0.zip).
+1. Download and extract the [v1.3.0 ZIP](https://github.com/Suraj-creation/factory-skill/archive/refs/tags/v1.3.0.zip).
 2. Copy the complete `skills/factory` directory into your personal skill directory. Claude Code reads `~/.claude/skills/`. Codex discovers user-wide skills in `~/.agents/skills/` and project-specific skills in `.agents/skills/` at the repository root. Other Agent Skills-compatible tools can import the same folder through their own skill installation mechanism.
 3. Open your target project and invoke Factory.
 
